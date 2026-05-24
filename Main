@@ -1,0 +1,81 @@
+import java.io.*;
+import java.util.Scanner;
+
+enum LogLevel {
+    critical,
+    error,
+    warning,
+    info,
+    debug
+}
+
+interface LogFilter {
+    void filter(String source_file, String target_file, LogLevel level);
+}
+
+class SevereLogFilter implements LogFilter {
+
+    @Override
+    public void filter(String source_file, String target_file, LogLevel level) {
+
+        try (
+                FileReader fr = new FileReader(source_file);
+                BufferedReader br = new BufferedReader(fr);
+                Scanner scanner = new Scanner(br);
+
+                FileWriter fw = new FileWriter(target_file);
+                BufferedWriter bw = new BufferedWriter(fw);
+                PrintWriter pw = new PrintWriter(bw)
+        ) {
+
+            while (scanner.hasNextLine()) {
+
+                String line = scanner.nextLine();
+
+                if (level == LogLevel.error && line.contains("[ERROR]")) {
+                    pw.println(line);
+                }
+
+                if (level == LogLevel.critical && line.contains("[CRITICAL]")) {
+                    pw.println(line);
+                }
+            }
+
+            System.out.println("фільтрацію завершено");
+
+        } catch (IOException e) {
+            System.out.println("помилка: " + e.getMessage());
+        }
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner input = new Scanner(System.in);
+
+        System.out.print("введіть шлях до файлу логів: ");
+        String source = input.nextLine();
+
+        System.out.print("введіть шлях для нового файлу: ");
+        String target = input.nextLine();
+
+        System.out.println("оберіть рівень:");
+        System.out.println("1 - critical");
+        System.out.println("2 - error");
+
+        int choice = input.nextInt();
+
+        LogLevel level;
+
+        if (choice == 1) {
+            level = LogLevel.critical;
+        } else {
+            level = LogLevel.error;
+        }
+
+        SevereLogFilter filter = new SevereLogFilter();
+        filter.filter(source, target, level);
+    }
+}
